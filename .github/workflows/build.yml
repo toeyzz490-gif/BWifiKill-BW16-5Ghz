@@ -14,7 +14,9 @@ jobs:
 
       - name: Auto-Patch DisplayUi.cpp for OLED 4-Pin
         run: |
-          git show 0170c08:BWifiKill-BW16/bw16/DisplayUi.cpp > orig_display.cpp
+          FIRST_COMMIT=$(git rev-list --max-parents=0 HEAD | tail -n 1)
+          ORIG_PATH=$(git ls-tree -r --name-only "$FIRST_COMMIT" | grep "DisplayUi.cpp" | head -n 1)
+          git show "$FIRST_COMMIT:$ORIG_PATH" > orig_display.cpp
           cat << 'EOF' > patched_display.cpp
           #include "DisplayUi.h"
           #include <Wire.h>
@@ -72,7 +74,7 @@ jobs:
             d.setTextSize(1); d.setCursor(18, 42); d.print("BW16 OLED 5GHz"); d.display(); delay(1200); d.fillScreen(0x0000);
           }
           EOF
-          sed -n '/useDefault/,$p' orig_display.cpp >> patched_display.cpp
+          tail -n +17 orig_display.cpp >> patched_display.cpp
           find . -name "DisplayUi.cpp" -exec cp patched_display.cpp {} \;
           rm -f orig_display.cpp patched_display.cpp
 
