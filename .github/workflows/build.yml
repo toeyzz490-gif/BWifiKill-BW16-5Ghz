@@ -11,9 +11,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install Arduino CLI
-        run: |
-          curl -fsSL https://githubusercontent.com | sh
-          sudo mv bin/arduino-cli /usr/local/bin/
+        uses: arduino/setup-arduino-cli@v2
 
       - name: Setup AmebaD Core 3.1.9
         run: |
