@@ -26,6 +26,7 @@ jobs:
           arduino-cli lib install "Adafruit ST7735 and ST7789 Library"
           sed -i '1i #define SPI_MODE0 0x00\n#define SPI_MODE1 0x01\n#define SPI_MODE2 0x02\n#define SPI_MODE3 0x03' /home/runner/Arduino/libraries/Adafruit_BusIO/Adafruit_SPIDevice.h
           sed -i 's/min(/std::min(/g; s/max(/std::max(/g' /home/runner/Arduino/libraries/Adafruit_GFX_Library/src/Adafruit_GrayOLED.cpp
+          sed -i 's/min(/std::min(/g; s/max(/std::max(/g' /home/runner/Arduino/libraries/Adafruit_SSD1306/Adafruit_SSD1306.cpp
 
       - name: Compile Firmware
         run: |
