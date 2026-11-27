@@ -17,9 +17,7 @@ jobs:
           git show 0170c08:BWifiKill-BW16/bw16/DisplayUi.cpp > orig_display.cpp
           python3 -c '
           orig = open("orig_display.cpp", "r", encoding="utf-8").read()
-          marker = "static Adafruit_ST7735 tft(TFT_CS, TFT_DC, TFT_RST);"
-          idx = orig.find(marker) + len(marker)
-          body = orig[idx:]
+          body = "\n".join(orig.splitlines()[16:])
 
           header = """#include "DisplayUi.h"
           #include <Wire.h>
@@ -72,10 +70,6 @@ jobs:
             void endWrite() override { display(); }
           };
           static OledWrapper tft;
-          static void splashDraw(OledWrapper &d) {
-            d.fillScreen(0x0000); d.setTextColor(0xFFFF); d.setTextSize(2); d.setCursor(10, 18); d.print("BWifiKill");
-            d.setTextSize(1); d.setCursor(18, 42); d.print("BW16 OLED 5GHz"); d.display(); delay(1200); d.fillScreen(0x0000);
-          }
           """
           open("BWifiKill-BW16/bw16/DisplayUi.cpp", "w", encoding="utf-8").write(header + "\n" + body)
           print("Patched DisplayUi.cpp successfully!")
