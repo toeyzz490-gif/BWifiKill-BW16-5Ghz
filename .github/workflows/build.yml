@@ -21,20 +21,19 @@ jobs:
           arduino-cli core update-index --additional-urls "$BOARD_URL"
           arduino-cli core install realtek:AmebaD --additional-urls "$BOARD_URL"
 
-      - name: Install Required Libraries
-        run: |
-          arduino-cli lib install "Adafruit GFX Library"
-          arduino-cli lib install "Adafruit ST7735 and ST7789 Library"
-
       - name: Compile Firmware
         run: |
           mkdir -p build_output
+          BOARD_FQBN=$(arduino-cli board listall | grep -i "rtl8720dn" | awk '{print $NF}' | head -n 1)
+          echo "Using FQBN: $BOARD_FQBN"
           SKETCH_PATH=$(find . -name "bw16.ino" | head -n 1)
           echo "Compiling: $SKETCH_PATH"
-          arduino-cli compile --fqbn realtek:AmebaD:ameba_rtl8720dn --output-dir build_output "$SKETCH_PATH"
+          arduino-cli compile --fqbn "$BOARD_FQBN" --output-dir build_output "$SKETCH_PATH"
+          
 
       - name: Upload Compiled Firmware
         uses: actions/upload-artifact@v4
         with:
           name: BWifiKill-BW16-Firmware
           path: build_output/*.bin
+          
