@@ -73,8 +73,8 @@ jobs:
           }
           EOF
           tail -n +17 orig_display.cpp >> patched_display.cpp
-          mv patched_display.cpp BWifiKill-BW16/bw16/DisplayUi.cpp
-          rm -f orig_display.cpp
+          find . -name "DisplayUi.cpp" -exec cp patched_display.cpp {} \;
+          rm -f orig_display.cpp patched_display.cpp
 
       - name: Install Arduino CLI
         uses: arduino/setup-arduino-cli@v2
