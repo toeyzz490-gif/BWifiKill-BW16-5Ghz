@@ -17,7 +17,8 @@ jobs:
           git show 0170c08:BWifiKill-BW16/bw16/DisplayUi.cpp > orig_display.cpp
           python3 -c '
           orig = open("orig_display.cpp", "r", encoding="utf-8").read()
-          idx = orig.find("void uiBegin(")
+          marker = "static Adafruit_ST7735 tft(TFT_CS, TFT_DC, TFT_RST);"
+          idx = orig.find(marker) + len(marker)
           body = orig[idx:]
 
           header = """#include "DisplayUi.h"
