@@ -1,6 +1,5 @@
 #pragma once
+#include <Arduino.h>
 
-#include <Adafruit_ST7735.h>
-
-void splashDraw(Adafruit_ST7735 &tft);
-
+template <typename T>
+void splashShow(T &tft);
