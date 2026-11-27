@@ -19,7 +19,7 @@ jobs:
           P2="ambiot/ambd_arduino/raw/master/Arduino_package/package_realtek.com_amebad_index.json"
           BOARD_URL="${P1}${P2}"
           arduino-cli core update-index --additional-urls "$BOARD_URL"
-          arduino-cli core install realtek:AmebaD@3.1.9 --additional-urls "$BOARD_URL"
+          arduino-cli core install realtek:AmebaD --additional-urls "$BOARD_URL"
 
       - name: Install Required Libraries
         run: |
