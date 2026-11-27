@@ -19,7 +19,12 @@ jobs:
           P2="ambiot/ambd_arduino/raw/master/Arduino_package/package_realtek.com_amebad_index.json"
           BOARD_URL="${P1}${P2}"
           arduino-cli core update-index --additional-urls "$BOARD_URL"
-          arduino-cli core install realtek:AmebaD --additional-urls "$BOARD_URL"
+          arduino-cli core install realtek:AmebaD --additional-urls "$BOARD_URL"           
+      
+      - name: Install Required Libraries
+        run: |
+          arduino-cli lib install "Adafruit GFX Library"
+          arduino-cli lib install "Adafruit ST7735 and ST7789 Library"
 
       - name: Compile Firmware
         run: |
@@ -28,12 +33,10 @@ jobs:
           echo "Using FQBN: $BOARD_FQBN"
           SKETCH_PATH=$(find . -name "bw16.ino" | head -n 1)
           echo "Compiling: $SKETCH_PATH"
-          arduino-cli compile --fqbn "$BOARD_FQBN" --output-dir build_output "$SKETCH_PATH"
-          
+          arduino-cli compile --fqbn "$BOARD_FQBN" --output-dir build_output "$SKETCH_PATH"          
 
       - name: Upload Compiled Firmware
         uses: actions/upload-artifact@v4
         with:
           name: BWifiKill-BW16-Firmware
           path: build_output/*.bin
-          
