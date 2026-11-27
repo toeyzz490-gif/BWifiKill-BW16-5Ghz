@@ -76,22 +76,22 @@ public:
     autoFlush();
   }
 
-  void drawCircle(int16_t x0, int16_t y0, int16_t r, uint16_t color) override {
+  void drawCircle(int16_t x0, int16_t y0, int16_t r, uint16_t color) {
     Adafruit_SSD1306::drawCircle(x0, y0, r, mapColor(color));
     autoFlush();
   }
 
-  void fillCircle(int16_t x0, int16_t y0, int16_t r, uint16_t color) override {
+  void fillCircle(int16_t x0, int16_t y0, int16_t r, uint16_t color) {
     Adafruit_SSD1306::fillCircle(x0, y0, r, mapColor(color));
     autoFlush();
   }
 
-  void drawRoundRect(int16_t x, int16_t y, int16_t w, int16_t h, int16_t r, uint16_t color) override {
+  void drawRoundRect(int16_t x, int16_t y, int16_t w, int16_t h, int16_t r, uint16_t color) {
     Adafruit_SSD1306::drawRoundRect(x, y, w, h, r, mapColor(color));
     autoFlush();
   }
 
-  void fillRoundRect(int16_t x, int16_t y, int16_t w, int16_t h, int16_t r, uint16_t color) override {
+  void fillRoundRect(int16_t x, int16_t y, int16_t w, int16_t h, int16_t r, uint16_t color) {
     Adafruit_SSD1306::fillRoundRect(x, y, w, h, r, mapColor(color));
     autoFlush();
   }
@@ -115,6 +115,21 @@ public:
 };
 
 static OledWrapper tft;
+
+static void splashDraw(OledWrapper &d) {
+  d.fillScreen(0x0000);
+  d.setTextColor(0xFFFF);
+  d.setTextSize(2);
+  d.setCursor(10, 18);
+  d.print("BWifiKill");
+  d.setTextSize(1);
+  d.setCursor(18, 42);
+  d.print("BW16 OLED 5GHz");
+  d.display();
+  delay(1200);
+  d.fillScreen(0x0000);
+}
+
 
 // Cache para animar el icono del menu
 static const char *lastMenuTitle = NULL;
