@@ -15,11 +15,8 @@ jobs:
       - name: Auto-Patch DisplayUi.cpp for OLED 4-Pin
         run: |
           git show 0170c08:BWifiKill-BW16/bw16/DisplayUi.cpp > orig_display.cpp
-          python3 -c '
-          orig = open("orig_display.cpp", "r", encoding="utf-8").read()
-          body = "\n".join(orig.splitlines()[16:])
-
-          header = """#include "DisplayUi.h"
+          cat << 'EOF' > patched_display.cpp
+          #include "DisplayUi.h"
           #include <Wire.h>
           #include <Adafruit_GFX.h>
           #include <Adafruit_SSD1306.h>
@@ -70,10 +67,13 @@ jobs:
             void endWrite() override { display(); }
           };
           static OledWrapper tft;
-          """
-          open("BWifiKill-BW16/bw16/DisplayUi.cpp", "w", encoding="utf-8").write(header + "\n" + body)
-          print("Patched DisplayUi.cpp successfully!")
-          '
+          static void splashDraw(OledWrapper &d) {
+            d.fillScreen(0x0000); d.setTextColor(0xFFFF); d.setTextSize(2); d.setCursor(10, 18); d.print("BWifiKill");
+            d.setTextSize(1); d.setCursor(18, 42); d.print("BW16 OLED 5GHz"); d.display(); delay(1200); d.fillScreen(0x0000);
+          }
+          EOF
+          tail -n +17 orig_display.cpp >> patched_display.cpp
+          mv patched_display.cpp BWifiKill-BW16/bw16/DisplayUi.cpp
           rm -f orig_display.cpp
 
       - name: Install Arduino CLI
