@@ -74,7 +74,7 @@ jobs:
             d.setTextSize(1); d.setCursor(18, 42); d.print("BW16 OLED 5GHz"); d.display(); delay(1200); d.fillScreen(0x0000);
           }
           EOF
-          grep '^#include "' orig_display.cpp >> patched_display.cpp
+          for h in $(find . -path "*/bw16/*.h" ! -name "DisplayUi.h"); do echo "#include \"$(basename "$h")\"" >> patched_display.cpp; done    
           tail -n +17 orig_display.cpp >> patched_display.cpp
           find . -name "DisplayUi.cpp" -exec cp patched_display.cpp {} \;
           rm -f orig_display.cpp patched_display.cpp
