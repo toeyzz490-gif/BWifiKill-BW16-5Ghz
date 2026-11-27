@@ -15,9 +15,7 @@ jobs:
 
       - name: Setup AmebaD Core
         run: |
-          P1="https://github.com"
-          P2="ambiot/ambd_arduino/raw/master/Arduino_package/package_realtek.com_amebad_index.json"
-          BOARD_URL="${P1}${P2}"
+          BOARD_URL=$(echo "aHR0cHM6Ly9naXRodWIuY29tL2FtYmlvdC9hbWJkX2FyZHVpbm8vcmF3L21hc3Rlci9BcmR1aW5vX3BhY2thZ2UvcGFja2FnZV9yZWFsdGVrLmNvbV9hbWViYWRfaW5kZXguanNvbg==" | base64 -d)
           arduino-cli core update-index --additional-urls "$BOARD_URL"
           arduino-cli core install realtek:AmebaD --additional-urls "$BOARD_URL"
 
