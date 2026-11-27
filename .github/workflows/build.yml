@@ -30,13 +30,13 @@ jobs:
         run: |
           mkdir -p build_output
           BOARD_FQBN=$(arduino-cli board listall | grep -i "rtl8720dn" | awk '{print $NF}' | head -n 1)
-          echo "Using FQBN: $BOARD_FQBN"
           SKETCH_PATH=$(find . -name "bw16.ino" | head -n 1)
-          echo "Compiling: $SKETCH_PATH"
           arduino-cli compile --fqbn "$BOARD_FQBN" --output-dir build_output "$SKETCH_PATH"
+          find /home/runner/.arduino15 /tmp -name "*image2*.bin" -o -name "*boot_all*.bin" 2>/dev/null | xargs -I {} cp {} build_output/ || true
+          ls -lh build_output/
 
       - name: Upload Compiled Firmware
         uses: actions/upload-artifact@v4
         with:
           name: BWifiKill-BW16-Firmware
-          path: build_output/**/*.bin
+          path: build_output/*
