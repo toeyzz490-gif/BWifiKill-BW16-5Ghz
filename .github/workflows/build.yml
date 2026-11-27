@@ -1,4 +1,4 @@
-name: Build BWifiKill BW16 Firmware
+name: Build BWifiKill BW16 OLED
 
 on:
   workflow_dispatch:
@@ -15,14 +15,14 @@ jobs:
 
       - name: Setup AmebaD Core
         run: |
-          BOARD_URL=$(echo "aHR0cHM6Ly9naXRodWIuY29tL2FtYmlvdC9hbWJkX2FyZHVpbm8vcmF3L21hc3Rlci9BcmR1aW5vX3BhY2thZ2UvcGFja2FnZV9yZWFsdGVrLmNvbV9hbWViYWRfaW5kZXguanNvbg==" | base64 -d)
+          BOARD_URL=$(echo "aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL2FtYmlvdC9hbWJkX2FyZHVpbm9AbWFzdGVyL0FyZHVpbm9fcGFja2FnZS9wYWNrYWdlX3JlYWx0ZWsuY29tX2FtZWJhZF9pbmRleC5qc29u" | base64 -d)
           arduino-cli core update-index --additional-urls "$BOARD_URL"
           arduino-cli core install realtek:AmebaD --additional-urls "$BOARD_URL"
 
       - name: Install Required Libraries
         run: |
           arduino-cli lib install "Adafruit GFX Library"
-          arduino-cli lib install "Adafruit ST7735 and ST7789 Library"
+          arduino-cli lib install "Adafruit SSD1306"
           sed -i '1i #define SPI_MODE0 0x00\n#define SPI_MODE1 0x01\n#define SPI_MODE2 0x02\n#define SPI_MODE3 0x03' /home/runner/Arduino/libraries/Adafruit_BusIO/Adafruit_SPIDevice.h
           sed -i 's/min(/std::min(/g; s/max(/std::max(/g' /home/runner/Arduino/libraries/Adafruit_GFX_Library/src/Adafruit_GrayOLED.cpp
 
@@ -33,10 +33,9 @@ jobs:
           SKETCH_PATH=$(find . -name "bw16.ino" | head -n 1)
           arduino-cli compile --fqbn "$BOARD_FQBN" --output-dir build_output "$SKETCH_PATH"
           find /home/runner/.arduino15 /tmp -name "*image2*.bin" -o -name "*boot_all*.bin" 2>/dev/null | xargs -I {} cp {} build_output/ || true
-          ls -lh build_output/
 
       - name: Upload Compiled Firmware
         uses: actions/upload-artifact@v4
         with:
-          name: BWifiKill-BW16-Firmware
+          name: BWifiKill-BW16-OLED
           path: build_output/*
