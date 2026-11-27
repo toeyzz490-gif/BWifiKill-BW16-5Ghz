@@ -1,0 +1,41 @@
+name: Build BWifiKill BW16 Firmware
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Arduino CLI
+        run: |
+          curl -fsSL https://githubusercontent.com | sh
+          sudo mv bin/arduino-cli /usr/local/bin/
+
+      - name: Setup AmebaD Core 3.1.9
+        run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://github.com
+          arduino-cli core update-index
+          arduino-cli core install realtek:AmebaD@3.1.9
+
+      - name: Install Required Libraries
+        run: |
+          arduino-cli lib install "Adafruit GFX Library"
+          arduino-cli lib install "Adafruit ST7735 and ST7789 Library"
+
+      - name: Compile Firmware
+        run: |
+          mkdir -p build_output
+          SKETCH_PATH=$(find . -name "bw16.ino" | head -n 1)
+          echo "Compiling: $SKETCH_PATH"
+          arduino-cli compile --fqbn realtek:AmebaD:ameba_rtl8720dn --output-dir build_output "$SKETCH_PATH"
+
+      - name: Upload Compiled Firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: BWifiKill-BW16-Firmware
+          path: build_output/*.bin
