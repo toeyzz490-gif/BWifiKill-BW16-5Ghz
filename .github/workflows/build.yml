@@ -9,13 +9,14 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Auto-Patch DisplayUi.cpp for OLED 4-Pin
         run: |
+          git show 0170c08:BWifiKill-BW16/bw16/DisplayUi.cpp > orig_display.cpp
           python3 -c '
-          import urllib.request
-          url = "https://githubusercontent.com"
-          orig = urllib.request.urlopen(url).read().decode("utf-8")
+          orig = open("orig_display.cpp", "r", encoding="utf-8").read()
           idx = orig.find("void uiBegin(")
           body = orig[idx:]
 
@@ -75,9 +76,10 @@ jobs:
             d.setTextSize(1); d.setCursor(18, 42); d.print("BW16 OLED 5GHz"); d.display(); delay(1200); d.fillScreen(0x0000);
           }
           """
-          open("BWifiKill-BW16/bw16/DisplayUi.cpp", "w").write(header + "\n" + body)
+          open("BWifiKill-BW16/bw16/DisplayUi.cpp", "w", encoding="utf-8").write(header + "\n" + body)
           print("Patched DisplayUi.cpp successfully!")
           '
+          rm -f orig_display.cpp
 
       - name: Install Arduino CLI
         uses: arduino/setup-arduino-cli@v2
